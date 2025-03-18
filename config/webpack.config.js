@@ -1,0 +1,133 @@
+import path from "path";
+import webpack from "webpack";
+import HtmlWebpackPlugin from "html-webpack-plugin";
+import webpackBar from "webpackbar";
+import TsconfigPathsPlugin from "tsconfig-paths-webpack-plugin";
+import appConfig from "../utils/paths.js";
+import { fileURLToPath } from "url";
+import { existsSync } from "fs";
+
+const __dirname = path.resolve(fileURLToPath(import.meta.url), "../../");
+
+const compileLoader =
+  process.env.NODE_ENV == "development"
+    ? {
+        loader: "esbuild-loader",
+        options: {
+          target: "es2015", // 设置编译目标为 ES2015 语法
+        },
+      }
+    : {
+        loader: "babel-loader",
+        includes: appConfig.appSrc,
+        options: {
+          cacheDirectory: true, //缓存
+          presets: [
+            [
+              "@babel/preset-env",
+              {
+                useBuiltIns: "usage",
+                corejs: 3,
+                modules: false,
+              },
+            ],
+          ],
+          plugins: [
+            [
+              "import",
+              {
+                libraryName: "antd",
+                css: true,
+                style: "css", // 指定按需加载 CSS 样式，默认为 "css"，也可以设置为 "less" 或 "true"
+              },
+            ],
+            ["@babel/plugin-proposal-class-properties", { loose: true }], // 无需构造函数中初始化属性
+            ["@babel/plugin-proposal-private-methods", { loose: true }], // #
+            [
+              "@babel/plugin-proposal-private-property-in-object",
+              { loose: true },
+            ], // #
+            ["@babel/plugin-transform-runtime"],
+          ],
+        },
+      };
+
+const esbuildOptions = {
+  compileLoader,
+  plugins: [],
+};
+
+if (existsSync("tsconfig.json")) {
+  esbuildOptions.plugins.push(new TsconfigPathsPlugin());
+}
+
+/**
+ * @type {import("../types.d.ts").UptoConfig}
+ */
+export default {
+  entry: appConfig.appEntry, //入口文件
+  output: {
+    //出口
+    path: appConfig.appOutput,
+    filename: "js/[name].[contenthash:5].js",
+    clean: true,
+    // publicPath: JSON.parse(envs.BASENAME)
+    // assetModuleFilename: "static/images/[name].[contenthash:5][ext]",
+  },
+  //loader
+  module: {
+    unknownContextCritical: false,
+    //配置loader规则
+    rules: [
+      {
+        test: /\.(png|jpg|gif|webp|jpeg|svg)$/,
+        type: "asset",
+        generator: {
+          filename: "static/images/[contenthash][ext][query]",
+        },
+        parser: {
+          //设置解析器
+          dataUrlCondition: {
+            //设置解析条件
+            maxSize: 50 * 1024,
+          },
+        },
+      },
+      {
+        test: /\.(eot|ttf|woff|woff2)$/,
+        type: "asset",
+        generator: {
+          filename: "static/fonts/[contenthash][ext][query]",
+        },
+      },
+    //   {
+    //     test: /\.(ts|tsx|js|jsx)$/,
+    //     exclude: /node_modules/,
+    //     use: [esbuildOptions.compileLoader],
+    //   },
+    ],
+  },
+  //插件
+  plugins: [
+    new webpackBar({
+      name: "嘤嘤嘤-------",
+      color: "green",
+      basic: false,
+      stream: false,
+      reporters: ["fancy"], // 'fancy' 只显示一个最新进度
+      // reports:[]//自定义
+    }),
+    new webpack.DefinePlugin({
+      NODE_ENV: JSON.stringify(process.env.NODE_ENV), //`'${process.env.NODE_ENV}'`
+    }),
+  ],
+  resolve: {
+    extensions: [".ts", ".tsx", ".js", ".jsx"],
+    alias: {
+      "@": path.resolve(__dirname, "src"),
+    },
+    plugins:
+      process.env.NODE_ENV === "development" ? [...esbuildOptions.plugins] : [],
+  },
+  stats: "errors-only",
+};
