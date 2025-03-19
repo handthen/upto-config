@@ -1,13 +1,16 @@
 import path from "path";
 import webpack from "webpack";
-import HtmlWebpackPlugin from "html-webpack-plugin";
 import webpackBar from "webpackbar";
 import TsconfigPathsPlugin from "tsconfig-paths-webpack-plugin";
 import appConfig from "../utils/paths.js";
-import { fileURLToPath } from "url";
-import { existsSync } from "fs";
+import utils from "../utils/index.js";
 
 const __dirname = process.cwd();
+
+const packageJson = utils.getPackageJson();
+const { devDependencies = {}, dependencies = {} } = packageJson;
+const modules = Object.keys(Object.assign({}, devDependencies, dependencies));
+const isTypescript = modules.includes("typescript");
 
 const compileLoader =
   process.env.NODE_ENV == "development"
@@ -19,7 +22,6 @@ const compileLoader =
       }
     : {
         loader: "babel-loader",
-        includes: appConfig.appSrc,
         options: {
           cacheDirectory: true, //缓存
           presets: [
@@ -57,6 +59,9 @@ const esbuildOptions = {
   plugins: [],
 };
 
+if (isTypescript) {
+  esbuildOptions.plugins.push(new TsconfigPathsPlugin());
+}
 /**
  * @type {import("../types.d.ts").UptoConfig}
  */
@@ -122,6 +127,7 @@ export default {
     alias: {
       "@": path.resolve(__dirname, "src"),
     },
+    plugins: process.env.NODE_ENV === "development" ? [...esbuildOptions.plugins] : [],
   },
   stats: "errors-only",
 };

@@ -1,4 +1,3 @@
-
 import utils from "upto-config/utils/index.js";
 
 export default function (options) {
@@ -58,8 +57,7 @@ export default function (options) {
 
   return {
     resolve: {
-      extensions: [".ts", ".tsx", ".js", ".jsx"],
-      plugins: options.env === "development" ? [...esbuildOptions.plugins] : [],
+      extensions: [".ts", ".tsx", ".js", ".jsx"]
     },
     module: {
       rules: [

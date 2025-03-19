@@ -2,11 +2,10 @@ import type { Configuration } from "webpack"
 
 declare interface UptoConfig extends Configuration{
     htmlConfig:htmlConfig,
-    uptoExtends:{}
+    uptoExtends:UptoConfig | ((options:any)=>UptoConfig)
 }
 
 interface htmlConfig  {
     appTitle:string,
     appTemplate:string,
-    appTitle:string
 }
