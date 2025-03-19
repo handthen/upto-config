@@ -1,7 +1,8 @@
 import type { Configuration } from "webpack"
 
 declare interface UptoConfig extends Configuration{
-    htmlConfig:htmlConfig
+    htmlConfig:htmlConfig,
+    uptoExtends:{}
 }
 
 interface htmlConfig  {

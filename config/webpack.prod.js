@@ -78,7 +78,6 @@ export default {
       chunkFilename: "static/css/[name].[contenthash:5].css",
     }),
     new CssMinimizerPlugin(),
-
   ],
   devtool: "cheap-module-source-map",
   optimization: {
@@ -109,9 +108,7 @@ export default {
                   `Encountered unknown module type: ${module.type}. Please check webpack.prod.ts.`
                 );
               }
-              hash.update(
-                module.libIdent({ context: path.join(__dirname, "../") })
-              );
+              hash.update(module.libIdent({ context: process.cwd() }));
             }
             return `lib.${hash.digest("hex").substring(0, 8)}`;
           },

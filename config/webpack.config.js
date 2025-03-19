@@ -7,7 +7,7 @@ import appConfig from "../utils/paths.js";
 import { fileURLToPath } from "url";
 import { existsSync } from "fs";
 
-const __dirname = path.resolve(fileURLToPath(import.meta.url), "../../");
+const __dirname = process.cwd();
 
 const compileLoader =
   process.env.NODE_ENV == "development"
@@ -57,10 +57,6 @@ const esbuildOptions = {
   plugins: [],
 };
 
-if (existsSync("tsconfig.json")) {
-  esbuildOptions.plugins.push(new TsconfigPathsPlugin());
-}
-
 /**
  * @type {import("../types.d.ts").UptoConfig}
  */
@@ -100,11 +96,11 @@ export default {
           filename: "static/fonts/[contenthash][ext][query]",
         },
       },
-    //   {
-    //     test: /\.(ts|tsx|js|jsx)$/,
-    //     exclude: /node_modules/,
-    //     use: [esbuildOptions.compileLoader],
-    //   },
+      {
+        test: /\.(ts|tsx|js|jsx)$/,
+        exclude: /node_modules/,
+        use: [esbuildOptions.compileLoader],
+      },
     ],
   },
   //插件
@@ -126,8 +122,6 @@ export default {
     alias: {
       "@": path.resolve(__dirname, "src"),
     },
-    plugins:
-      process.env.NODE_ENV === "development" ? [...esbuildOptions.plugins] : [],
   },
   stats: "errors-only",
 };

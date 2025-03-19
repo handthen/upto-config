@@ -1,60 +1,13 @@
 "use strict";
-import baseConfig from "../config/webpack.config.js";
-import prodConfig from "../config/webpack.prod.js";
-import devConfig from "../config/webpack.dev.js";
-import { merge } from "webpack-merge";
-import webpack from "webpack";
 import fs from "fs";
 import path from "path";
 import { fileURLToPath, pathToFileURL } from "url";
 import net from "net";
-import appConfig from "../utils/paths.js";
-import HtmlWebpackPlugin from "html-webpack-plugin";
-import logger from "./logger.js";
 
 const dirname = fileURLToPath(import.meta.url);
 const fullFix = ["js", "mjs"];
 
 const isTTY = process.stdout.isTTY;
-
-const formatConfig = (customConfig) => {
-  const deleteKeys = ["htmlConfig"];
-  Object.keys(customConfig).forEach((key) => {
-    if (deleteKeys.indexOf(key) != -1) {
-      delete customConfig[key];
-    }
-  });
-  return customConfig;
-};
-
-function createCompiler(options) {
-  const customConfig = options.customConfig;
-  const { htmlConfig = {} } = customConfig;
-  const htmlPlugin = new HtmlWebpackPlugin({
-    filename: "index.html",
-    template: htmlConfig.appTemplate || appConfig.appTemplate,
-    title: htmlConfig.appTitle || appConfig.appTitle,
-    minify:
-      options.env === "development"
-        ? {}
-        : {
-            removeComments: true, //移出注释
-            collapseWhitespace: true, //删除空白符合换行符
-            removeAttributeQuotes: true, //移除属性引号
-          },
-  });
-  const resultConfig = formatConfig(customConfig);
-  const config = merge(
-    baseConfig,
-    options.env == "development" ? devConfig : prodConfig,
-    resultConfig || {}
-  );
-  config.plugins.unshift(htmlPlugin);
-  const compiler = webpack(config);
-  // compiler.hooks.done.tap("done", clearConsole);
-
-  return compiler;
-}
 
 function watchFile(server, envStr) {
   const filePath = path.resolve(__dirname, "../../", `webpack.${envStr}.ts`);
@@ -139,11 +92,16 @@ function getUptoConfig() {
   });
 }
 
+function getPackageJson() {
+  const result = fs.readFileSync(path.resolve(process.cwd(), "package.json"));
+  return JSON.parse(result);
+}
+
 export default {
   clearConsole,
-  createCompiler,
   getLocalIp,
   watchFile,
   getPort,
   getUptoConfig,
+  getPackageJson,
 };

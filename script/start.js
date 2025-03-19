@@ -3,6 +3,7 @@
 import logger from "../utils/logger.js";
 import webpackDevServer from "webpack-dev-server";
 import utils from "../utils/index.js";
+import { createCompiler } from "../utils/webpackUtils.js";
 
 process.env.NODE_ENV = "development";
 const serverConfig = {
@@ -21,10 +22,12 @@ const customConfig = await utils.getUptoConfig().catch((e) => {
   logger.error(e);
   process.exit(1);
 });
-
-const compiler = utils.createCompiler({
+const uptoExtends = customConfig.uptoExtends || {};
+delete customConfig.uptoExtends;
+const compiler = createCompiler({
   env: process.env.NODE_ENV,
   customConfig,
+  uptoExtends: uptoExtends,
 });
 
 const port = await utils.getPort(serverConfig.port, serverConfig.host);

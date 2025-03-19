@@ -11,7 +11,7 @@ const paths = {
   appEntry: resolveApp(entry),
   appOutput: resolveApp("dist"),
   appTitle: "",
-  appTemplate: resolveApp("index.html"),
+  appTemplate: resolveApp("public/index.html"),
   appSrc: resolveApp("src"),
 };
 

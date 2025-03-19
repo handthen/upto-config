@@ -1,6 +1,6 @@
 {
   "name": "upto-config",
-  "version": "1.0.0",
+  "version": "0.0.3",
   "description": "",
   "main": "script/index.js",
   "type": "module",
@@ -9,7 +9,8 @@
     "bin",
     "config",
     "script",
-    "utils"
+    "utils",
+    "types.d.ts"
   ],
   "scripts": {
     "test": "echo \"Error: no test specified\" && exit 1"
@@ -52,5 +53,10 @@
       "last 1 firefox version",
       "last 1 safari version"
     ]
-  }
+  },
+  "workspaces": [
+    "packages/upto-config-vue",
+    "packages/upto-config-react",
+    "packages/upto-config-ts"
+  ]
 }
