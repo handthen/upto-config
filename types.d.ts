@@ -1,14 +1,16 @@
 import type { Configuration } from "webpack"
+import type HtmlWebpackPluginfrom from "html-webpack-plugin"
 
 declare interface UptoConfig extends Configuration{
     htmlConfig:htmlConfig,
-    uptoExtends:UptoConfig | ((options:any)=>UptoConfig)
+    uptoExtends:UptoConfig | ((options:options)=>UptoConfig)
 }
 
-interface htmlConfig  {
-    appTitle:string,
-    appTemplate:string,
+declare interface options {
+    env:string
 }
+
+interface htmlConfig extends HtmlWebpackPluginfrom.Options  {}
 
 
 declare module "upto-config" {

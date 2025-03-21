@@ -1,6 +1,6 @@
 {
   "name": "upto-config",
-  "version": "0.0.6",
+  "version": "0.0.1",
   "description": "",
   "main": "script/index.js",
   "type": "module",
@@ -28,6 +28,7 @@
     "@babel/plugin-transform-runtime": "^7.26.10",
     "@babel/preset-env": "^7.26.9",
     "@babel/runtime": "^7.26.10",
+    "babel-loader": "^10.0.0",
     "cross-spawn": "^7.0.6",
     "css-minimizer-webpack-plugin": "^7.0.2",
     "dotenv": "^16.4.7",

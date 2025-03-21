@@ -3,9 +3,8 @@
 import logger from "../utils/logger.js";
 import webpackDevServer from "webpack-dev-server";
 import utils from "../utils/index.js";
-import { createCompiler } from "../utils/webpackUtils.js";
+import { createCompiler,getEnvConfig } from "../utils/webpackUtils.js";
 
-process.env.NODE_ENV = "development";
 const serverConfig = {
   historyApiFallback: true,
   compress: true,
@@ -18,29 +17,37 @@ const serverConfig = {
   },
 };
 
-const customConfig = await utils.getUptoConfig().catch((e) => {
-  logger.error(e);
-  process.exit(1);
-});
-const uptoExtends = customConfig.uptoExtends || {};
-delete customConfig.uptoExtends;
-const compiler = createCompiler({
-  env: process.env.NODE_ENV,
-  customConfig,
-  uptoExtends: uptoExtends,
-});
+try {
+  start();
+} catch (error) {
+  logger.error(error);
+}
 
-const port = await utils.getPort(serverConfig.port, serverConfig.host);
+async function start() {
+  const customConfig = await utils.getUptoConfig().catch((e) => {
+    logger.error(e);
+    process.exit(1);
+  });
+  const uptoExtends = customConfig.uptoExtends || {};
+  delete customConfig.uptoExtends;
+  const compiler = createCompiler({
+    env: process.env.NODE_ENV,
+    customConfig,
+    uptoExtends: uptoExtends,
+  });
 
-serverConfig.port = port;
-const webpackServer = new webpackDevServer(serverConfig, compiler);
+  const port = await utils.getPort(serverConfig.port, serverConfig.host);
 
-webpackServer.startCallback((err) => {
-  utils.clearConsole();
-  if (process.env.CI !== "true") {
-    process.stdin.on("end", function () {
-      webpackServer.close();
-      process.exit();
-    });
-  }
-});
+  serverConfig.port = port;
+  const webpackServer = new webpackDevServer(serverConfig, compiler);
+
+  webpackServer.startCallback((err) => {
+    utils.clearConsole();
+    if (process.env.CI !== "true") {
+      process.stdin.on("end", function () {
+        webpackServer.close();
+        process.exit();
+      });
+    }
+  });
+}

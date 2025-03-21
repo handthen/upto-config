@@ -4,6 +4,7 @@ import webpackBar from "webpackbar";
 import TsconfigPathsPlugin from "tsconfig-paths-webpack-plugin";
 import appConfig from "../utils/paths.js";
 import utils from "../utils/index.js";
+import { getEnvConfig } from "../utils/webpackUtils.js";
 
 const __dirname = process.cwd();
 
@@ -35,14 +36,6 @@ const compileLoader =
             ],
           ],
           plugins: [
-            [
-              "import",
-              {
-                libraryName: "antd",
-                css: true,
-                style: "css", // 指定按需加载 CSS 样式，默认为 "css"，也可以设置为 "less" 或 "true"
-              },
-            ],
             ["@babel/plugin-proposal-class-properties", { loose: true }], // 无需构造函数中初始化属性
             ["@babel/plugin-proposal-private-methods", { loose: true }], // #
             [

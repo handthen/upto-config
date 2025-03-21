@@ -6,14 +6,18 @@ import webpack from "webpack";
 import appConfig from "../utils/paths.js";
 import HtmlWebpackPlugin from "html-webpack-plugin";
 import logger from "./logger.js";
+import dotenv from "dotenv";
+import path from "path";
+import fs from "fs";
 
 const formatConfig = (customConfig, options) => {
-  const { htmlConfig } = customConfig;
+  const { htmlConfig = {} } = customConfig;
   const deleteKeys = ["htmlConfig"];
   const htmlPlugin = new HtmlWebpackPlugin({
     filename: "index.html",
-    template: htmlConfig.appTemplate || appConfig.appTemplate,
-    title: htmlConfig.appTitle || appConfig.appTitle,
+    template: appConfig.appTemplate,
+    title: appConfig.appTitle,
+    favicon: appConfig.appFavicon,
     minify:
       options.env === "development"
         ? {}
@@ -22,6 +26,7 @@ const formatConfig = (customConfig, options) => {
             collapseWhitespace: true,
             removeAttributeQuotes: true,
           },
+    ...(htmlConfig || {}),
   });
   if (!customConfig.plugins) {
     customConfig.plugins = [];
@@ -50,11 +55,26 @@ export function createCompiler(options) {
   const config = merge(
     baseConfig,
     options.env == "development" ? devConfig : prodConfig,
-    resultConfig || {},
-    extendConfig
+    extendConfig,
+    resultConfig || {}
   );
   const compiler = webpack(config);
   // compiler.hooks.done.tap("done", clearConsole);
 
   return compiler;
+}
+
+export function getEnvConfig() {
+  const env = process.env.NODE_ENV;
+  const mode = process.env.MODE;
+  let envName = "";
+  if (mode) {
+    envName = `.env.${mode}`;
+  } else {
+    const envStr = env == "development" ? "dev" : "prod";
+    envName = `.env.${envStr}`;
+  }
+  const envPath = path.resolve(process.cwd(), envName);
+  const { parsed = {} } = dotenv.config({ path: envPath });
+  return parsed;
 }

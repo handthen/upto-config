@@ -10,7 +10,8 @@ export const resolveApp = (path) => resolve(appDir, path);
 const paths = {
   appEntry: resolveApp(entry),
   appOutput: resolveApp("dist"),
-  appTitle: "",
+  appTitle: "upto",
+  appFavicon: resolveApp("public/favicon.ico"),
   appTemplate: resolveApp("public/index.html"),
   appSrc: resolveApp("src"),
 };

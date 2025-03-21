@@ -5,7 +5,6 @@ import utils from "../utils/index.js";
 import fs from "fs";
 import { createCompiler } from "../utils/webpackUtils.js";
 
-process.env.NODE_ENV = "production";
 const args = process.argv.slice(2);
 const buildStats = false;
 const customConfig = await utils.getUptoConfig().catch((e) => {
@@ -24,6 +23,11 @@ compiler.run((err, stats) => {
     logger.error(err);
   }
   const statsJson = stats.toJson();
+
+  if (stats.hasErrors()) {
+    logger.error(statsJson.errors);
+    process.exit(1);
+  }
   if (buildStats) {
     fs.writeFileSync(process.cwd() + "/build-stats.json", statsJson);
   }
