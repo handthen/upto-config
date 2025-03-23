@@ -1,7 +1,7 @@
-import path from "path";
-import MiniCssExtractPlugin from "mini-css-extract-plugin";
-import CssMinimizerPlugin from "css-minimizer-webpack-plugin";
-import cryptoUtil from "crypto";
+import path from "path"
+import MiniCssExtractPlugin from "mini-css-extract-plugin"
+import CssMinimizerPlugin from "css-minimizer-webpack-plugin"
+import cryptoUtil from "crypto"
 
 const isModuleCSS = (module) => {
   return (
@@ -11,10 +11,10 @@ const isModuleCSS = (module) => {
     module.type === `css/extract-chunks` ||
     // extract-css-chunks-webpack-plugin (new)
     module.type === `css/extract-css-chunks`
-  );
-};
-const maxAsyncRequest = 20;
-const minSize = 1024 * 20;
+  )
+}
+const maxAsyncRequest = 20
+const minSize = 1024 * 20
 
 /**
  * @type {import("../types.d.ts").UptoConfig}
@@ -31,7 +31,7 @@ export default {
             options: {
               // 在按需加载时，使用下面的选项来保持 CSS 的文件名和路径与原来的 CSS 文件一致
               publicPath: (resourcePath, context) => {
-                return path.relative(path.dirname(resourcePath), context) + "/";
+                return path.relative(path.dirname(resourcePath), context) + "/"
               },
             },
           },
@@ -55,7 +55,7 @@ export default {
             options: {
               // 在按需加载时，使用下面的选项来保持 CSS 的文件名和路径与原来的 CSS 文件一致
               publicPath: (resourcePath, context) => {
-                return path.relative(path.dirname(resourcePath), context) + "/";
+                return path.relative(path.dirname(resourcePath), context) + "/"
               },
             },
           },
@@ -70,6 +70,37 @@ export default {
           "sass-loader",
         ],
       },
+      {
+        test: /\.(ts|tsx|js|jsx)$/,
+        exclude: /node_modules/,
+        use: [
+          {
+            loader: "babel-loader",
+            options: {
+              cacheDirectory: true, //缓存
+              presets: [
+                [
+                  "@babel/preset-env",
+                  {
+                    useBuiltIns: "usage",
+                    corejs: 3,
+                    modules: false,
+                  },
+                ],
+              ],
+              plugins: [
+                ["@babel/plugin-proposal-class-properties", { loose: true }], // 无需构造函数中初始化属性
+                ["@babel/plugin-proposal-private-methods", { loose: true }], // #
+                [
+                  "@babel/plugin-proposal-private-property-in-object",
+                  { loose: true },
+                ], // #
+                ["@babel/plugin-transform-runtime"],
+              ],
+            },
+          },
+        ],
+      },
     ],
   },
   plugins: [
@@ -79,7 +110,8 @@ export default {
     }),
     new CssMinimizerPlugin(),
   ],
-  devtool: "cheap-module-source-map",
+  // "cheap-module-source-map"
+  devtool: false,
   optimization: {
     runtimeChunk: "single",
     splitChunks: {
@@ -92,25 +124,25 @@ export default {
         lib: {
           chunks: "all",
           test(module) {
-            const identifier = module.identifier();
+            const identifier = module.identifier()
             return (
               module.size() > minSize &&
               /\\node_modules[\\\\?]/.test(identifier)
-            );
+            )
           },
           name(module) {
-            const hash = cryptoUtil.createHash("sha1");
+            const hash = cryptoUtil.createHash("sha1")
             if (isModuleCSS(module)) {
-              module.updateHash(hash);
+              module.updateHash(hash)
             } else {
               if (!module.libIdent) {
                 throw new Error(
                   `Encountered unknown module type: ${module.type}. Please check webpack.prod.ts.`
-                );
+                )
               }
-              hash.update(module.libIdent({ context: process.cwd() }));
+              hash.update(module.libIdent({ context: process.cwd() }))
             }
-            return `lib.${hash.digest("hex").substring(0, 8)}`;
+            return `lib.${hash.digest("hex").substring(0, 8)}`
           },
           priority: 3,
           minChunks: 1,
@@ -119,13 +151,13 @@ export default {
         shared: {
           chunks: "all",
           name(module, chunks = []) {
-            const hash = cryptoUtil.createHash("sha1");
+            const hash = cryptoUtil.createHash("sha1")
             hash.update(
               chunks.reduce((chunkStr, chunk) => (chunkStr += chunk.name), "")
-            );
+            )
             return `shared.${hash.digest("hex").slice(0, 8)}${
               isModuleCSS(module) ? ".css" : ""
-            }`;
+            }`
           },
           priority: 1,
           minChunks: 2,
@@ -150,4 +182,4 @@ export default {
   performance: {
     hints: false,
   },
-};
+}

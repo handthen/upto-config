@@ -3,7 +3,7 @@
 import logger from "../utils/logger.js";
 import webpackDevServer from "webpack-dev-server";
 import utils from "../utils/index.js";
-import { createCompiler,getEnvConfig } from "../utils/webpackUtils.js";
+import { createCompiler } from "../utils/webpackUtils.js";
 
 const serverConfig = {
   historyApiFallback: true,

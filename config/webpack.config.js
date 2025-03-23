@@ -1,17 +1,30 @@
-import path from "path";
-import webpack from "webpack";
-import webpackBar from "webpackbar";
-import TsconfigPathsPlugin from "tsconfig-paths-webpack-plugin";
-import appConfig from "../utils/paths.js";
-import utils from "../utils/index.js";
-import { getEnvConfig } from "../utils/webpackUtils.js";
+import path from "path"
+import webpack from "webpack"
+import webpackBar from "webpackbar"
+import TsconfigPathsPlugin from "tsconfig-paths-webpack-plugin"
+import appConfig from "../utils/paths.js"
+import utils from "../utils/index.js"
+import { fileURLToPath } from "url"
+import { getEnvConfig } from "../utils/webpackUtils.js"
 
-const __dirname = process.cwd();
+const __dirname = process.cwd()
+const runPath = path.resolve(fileURLToPath(import.meta.url), "../../")
 
-const packageJson = utils.getPackageJson();
-const { devDependencies = {}, dependencies = {} } = packageJson;
-const modules = Object.keys(Object.assign({}, devDependencies, dependencies));
-const isTypescript = modules.includes("typescript");
+console.log(runPath)
+
+const packageJson = utils.getPackageJson()
+const { devDependencies = {}, dependencies = {} } = packageJson
+const modules = Object.keys(Object.assign({}, devDependencies, dependencies))
+const isTypescript = modules.includes("typescript")
+
+const envVars = getEnvConfig()
+
+const defauleMeta = {}
+for (let key in envVars) {
+  if (Object.hasOwn(envVars, key)) {
+    defauleMeta[key] = JSON.stringify(envVars[key])
+  }
+}
 
 const compileLoader =
   process.env.NODE_ENV == "development"
@@ -45,21 +58,25 @@ const compileLoader =
             ["@babel/plugin-transform-runtime"],
           ],
         },
-      };
+      }
 
 const esbuildOptions = {
   compileLoader,
   plugins: [],
-};
+}
 
 if (isTypescript) {
-  esbuildOptions.plugins.push(new TsconfigPathsPlugin());
+  esbuildOptions.plugins.push(new TsconfigPathsPlugin())
 }
 /**
  * @type {import("../types.d.ts").UptoConfig}
  */
 export default {
+  
   entry: appConfig.appEntry, //入口文件
+  resolveLoader: {
+    modules: [path.resolve(runPath, "node_modules")],
+  },
   output: {
     //出口
     path: appConfig.appOutput,
@@ -94,11 +111,6 @@ export default {
           filename: "static/fonts/[contenthash][ext][query]",
         },
       },
-      {
-        test: /\.(ts|tsx|js|jsx)$/,
-        exclude: /node_modules/,
-        use: [esbuildOptions.compileLoader],
-      },
     ],
   },
   //插件
@@ -113,6 +125,7 @@ export default {
     }),
     new webpack.DefinePlugin({
       NODE_ENV: JSON.stringify(process.env.NODE_ENV), //`'${process.env.NODE_ENV}'`
+      ...defauleMeta,
     }),
   ],
   resolve: {
@@ -120,7 +133,8 @@ export default {
     alias: {
       "@": path.resolve(__dirname, "src"),
     },
-    plugins: process.env.NODE_ENV === "development" ? [...esbuildOptions.plugins] : [],
+    plugins:
+      process.env.NODE_ENV === "development" ? [...esbuildOptions.plugins] : [],
   },
   stats: "errors-only",
-};
+}

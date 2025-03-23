@@ -1,12 +1,12 @@
-import ESLintPlugin from "eslint-webpack-plugin";
-import { existsSync } from "fs";
-import webpack from "webpack";
+import ESLintPlugin from "eslint-webpack-plugin"
+import { existsSync } from "fs"
+import webpack from "webpack"
 
-const eslintConfig = [".eslintrc.js", ".eslintrc.config.js"];
-const isEslint = eslintConfig.some((file) => existsSync("eslint.json"));
-const plugins = [];
+const eslintConfig = [".eslintrc.js", ".eslintrc.config.js"]
+const isEslint = eslintConfig.some((file) => existsSync("eslint.json"))
+const plugins = []
 if (isEslint) {
-  plugins.push(new ESLintPlugin());
+  plugins.push(new ESLintPlugin())
 }
 /**
  * @type {import("../types.d.ts").UptoConfig}
@@ -47,7 +47,19 @@ export default {
           "sass-loader",
         ],
       },
+      {
+        test: /\.(ts|tsx|js|jsx)$/,
+        exclude: /node_modules/,
+        use: [
+          {
+            loader: "esbuild-loader",
+            options: {
+              target: "es2015", // 设置编译目标为 ES2015 语法
+            },
+          },
+        ],
+      },
     ],
   },
   plugins: [...plugins, new webpack.HotModuleReplacementPlugin()],
-};
+}
