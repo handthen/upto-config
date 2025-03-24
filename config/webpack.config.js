@@ -10,7 +10,7 @@ import { getEnvConfig } from "../utils/webpackUtils.js"
 const __dirname = process.cwd()
 const runPath = path.resolve(fileURLToPath(import.meta.url), "../../")
 
-console.log(runPath)
+
 
 const packageJson = utils.getPackageJson()
 const { devDependencies = {}, dependencies = {} } = packageJson
@@ -72,7 +72,6 @@ if (isTypescript) {
  * @type {import("../types.d.ts").UptoConfig}
  */
 export default {
-  
   entry: appConfig.appEntry, //入口文件
   resolveLoader: {
     modules: [path.resolve(runPath, "node_modules")],

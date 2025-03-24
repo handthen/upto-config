@@ -2,6 +2,10 @@ import path from "path"
 import MiniCssExtractPlugin from "mini-css-extract-plugin"
 import CssMinimizerPlugin from "css-minimizer-webpack-plugin"
 import cryptoUtil from "crypto"
+import { fileURLToPath } from "url"
+
+const runPath = path.resolve(fileURLToPath(import.meta.url), "../../")
+
 
 const isModuleCSS = (module) => {
   return (
@@ -88,6 +92,7 @@ export default {
                   },
                 ],
               ],
+              root:path.resolve(runPath,"node_modules"),
               plugins: [
                 ["@babel/plugin-proposal-class-properties", { loose: true }], // 无需构造函数中初始化属性
                 ["@babel/plugin-proposal-private-methods", { loose: true }], // #
