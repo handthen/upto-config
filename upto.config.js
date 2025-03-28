@@ -4,5 +4,7 @@ export default uptoConfig({
   entry: "./index",
   htmlConfig: {
     template: "./index.html",
+    inject:'body'
   },
+  
 })
