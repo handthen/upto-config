@@ -1,13 +1,19 @@
 import ESLintPlugin from "eslint-webpack-plugin"
 import { existsSync } from "fs"
 import webpack from "webpack"
+import { createRequire } from "module"
+
+
+const require = createRequire(import.meta.url)
 
 const eslintConfig = [".eslintrc.js", ".eslintrc.config.js"]
-const isEslint = eslintConfig.some((file) => existsSync("eslint.json"))
+const isEslint = eslintConfig.some((file) => existsSync(file))
+
 const plugins = []
 if (isEslint) {
   plugins.push(new ESLintPlugin())
 }
+
 /**
  * @type {import("../types.d.ts").UptoConfig}
  */
@@ -19,32 +25,32 @@ export default {
       {
         test: /\.module\.(css|scss)$/,
         use: [
-          "style-loader",
+          require.resolve("style-loader"),
           {
-            loader: "css-loader",
+            loader: require.resolve("css-loader"),
             options: {
               modules: {
                 localIdentName: "[local]",
               },
             },
           },
-          "sass-loader",
+          require.resolve("sass-loader"),
         ],
       },
       {
         test: /\.(css|scss)$/,
         exclude: /\.module\.(css|scss)$/, // 排除 .module.scss 文件
         use: [
-          "style-loader",
+          require.resolve("style-loader"),
           {
-            loader: "css-loader",
+            loader: require.resolve("css-loader"),
             options: {
               modules: {
                 localIdentName: "[local]",
               },
             },
           },
-          "sass-loader",
+          require.resolve("sass-loader"),
         ],
       },
       {

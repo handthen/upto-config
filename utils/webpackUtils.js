@@ -56,6 +56,7 @@ export function createCompiler(options) {
     extendConfig,
     resultConfig || {}
   )
+
   const compiler = webpack(config)
   // compiler.hooks.done.tap("done", clearConsole);
 

@@ -6,7 +6,6 @@ import { fileURLToPath } from "url"
 
 const runPath = path.resolve(fileURLToPath(import.meta.url), "../../")
 
-
 const isModuleCSS = (module) => {
   return (
     // mini-css-extract-plugin
@@ -92,8 +91,16 @@ export default {
                   },
                 ],
               ],
-              root:path.resolve(runPath,"node_modules"),
+              root: path.resolve(runPath, "node_modules"),
               plugins: [
+                [
+                  "import",
+                  {
+                    libraryName: "antd",
+                    css: true,
+                    style: "css",
+                  },
+                ],
                 ["@babel/plugin-proposal-class-properties", { loose: true }], // 无需构造函数中初始化属性
                 ["@babel/plugin-proposal-private-methods", { loose: true }], // #
                 [
