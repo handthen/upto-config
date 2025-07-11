@@ -1,17 +1,13 @@
-import ESLintPlugin from "eslint-webpack-plugin"
-import { existsSync } from "fs"
-import webpack from "webpack"
-import { createRequire } from "module"
+import ESLintPlugin from "eslint-webpack-plugin";
+import { existsSync } from "fs";
+import webpack from "webpack";
 
+const eslintConfig = [".eslintrc.js", ".eslintrc.config.js"];
+const isEslint = eslintConfig.some((file) => existsSync(file));
 
-const require = createRequire(import.meta.url)
-
-const eslintConfig = [".eslintrc.js", ".eslintrc.config.js"]
-const isEslint = eslintConfig.some((file) => existsSync(file))
-
-const plugins = []
+const plugins = [];
 if (isEslint) {
-  plugins.push(new ESLintPlugin())
+  plugins.push(new ESLintPlugin());
 }
 
 /**
@@ -20,37 +16,38 @@ if (isEslint) {
 export default {
   cache: { type: "filesystem" },
   mode: "development",
+
   module: {
     rules: [
       {
         test: /\.module\.(css|scss)$/,
         use: [
-          require.resolve("style-loader"),
+          "style-loader",
           {
-            loader: require.resolve("css-loader"),
+            loader: "css-loader",
             options: {
               modules: {
                 localIdentName: "[local]",
               },
             },
           },
-          require.resolve("sass-loader"),
+          "sass-loader",
         ],
       },
       {
         test: /\.(css|scss)$/,
         exclude: /\.module\.(css|scss)$/, // 排除 .module.scss 文件
         use: [
-          require.resolve("style-loader"),
+          "style-loader",
           {
-            loader: require.resolve("css-loader"),
+            loader: "css-loader",
             options: {
               modules: {
                 localIdentName: "[local]",
               },
             },
           },
-          require.resolve("sass-loader"),
+          "sass-loader",
         ],
       },
       {
@@ -68,4 +65,4 @@ export default {
     ],
   },
   plugins: [...plugins, new webpack.HotModuleReplacementPlugin()],
-}
+};

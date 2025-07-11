@@ -50,7 +50,7 @@ async function start() {
     if (process.env.CI !== "true") {
       process.stdin.on("end", function () {
         webpackServer.close()
-        process.exit()
+        process.exit(0)
       })
     }
   })
