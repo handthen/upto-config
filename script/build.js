@@ -5,7 +5,6 @@ import utils from "../utils/index.js";
 import fs from "fs";
 import { createCompiler } from "../utils/webpackUtils.js";
 
-const args = process.argv.slice(2);
 const buildStats = false;
 let customConfig = await utils.getUptoConfig().catch((e) => {
   logger.error(e);
