@@ -27,36 +27,36 @@ for (let key in envVars) {
 const compileLoader =
   process.env.NODE_ENV == "development"
     ? {
-        loader: "esbuild-loader",
-        options: {
-          target: "es2015", // 设置编译目标为 ES2015 语法
-        },
-      }
+      loader: "esbuild-loader",
+      options: {
+        target: "es2015", // 设置编译目标为 ES2015 语法
+      },
+    }
     : {
-        loader: "babel-loader",
-        options: {
-          cacheDirectory: true, //缓存
-          presets: [
-            [
-              "@babel/preset-env",
-              {
-                useBuiltIns: "usage",
-                corejs: 3,
-                modules: false,
-              },
-            ],
+      loader: "babel-loader",
+      options: {
+        cacheDirectory: true, //缓存
+        presets: [
+          [
+            "@babel/preset-env",
+            {
+              useBuiltIns: "usage",
+              corejs: 3,
+              modules: false,
+            },
           ],
-          plugins: [
-            ["@babel/plugin-proposal-class-properties", { loose: true }], // 无需构造函数中初始化属性
-            ["@babel/plugin-proposal-private-methods", { loose: true }], // #
-            [
-              "@babel/plugin-proposal-private-property-in-object",
-              { loose: true },
-            ], // #
-            ["@babel/plugin-transform-runtime"],
-          ],
-        },
-      }
+        ],
+        plugins: [
+          ["@babel/plugin-proposal-class-properties", { loose: true }], // 无需构造函数中初始化属性
+          ["@babel/plugin-proposal-private-methods", { loose: true }], // #
+          [
+            "@babel/plugin-proposal-private-property-in-object",
+            { loose: true },
+          ], // #
+          ["@babel/plugin-transform-runtime"],
+        ],
+      },
+    }
 
 const esbuildOptions = {
   compileLoader,
@@ -72,9 +72,6 @@ if (isTypescript) {
 export default {
   context: process.cwd(),
   entry: appConfig.appEntry, //入口文件
-  resolveLoader: {
-    modules: [path.resolve(runPath, "node_modules")],
-  },
   output: {
     //出口
     path: appConfig.appOutput,
